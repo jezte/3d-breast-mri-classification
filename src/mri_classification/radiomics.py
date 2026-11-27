@@ -1,10 +1,14 @@
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from radiomics import featureextractor
+
+logging.getLogger("radiomics").setLevel(logging.ERROR)
 
 
 def build_extractor(label: int = 255, normalize: bool = True):
@@ -69,7 +73,7 @@ def extract_radiomics_features(
         center = (int(annotation["Start Slice"]) + int(annotation["End Slice"])) // 2
 
         clinical_row = clinical_features.iloc[patient_num]
-        bilateral = str(clinical_row["Bilateral Information"]).strip() == "0"
+        is_not_bilateral = str(clinical_row["Bilateral Information"]).strip() == "0"
 
         for series_dir in sorted(path for path in patient_dir.iterdir() if path.is_dir()):
             series_name = series_dir.name
@@ -92,7 +96,7 @@ def extract_radiomics_features(
                 **_feature_values(lesion_result),
             })
 
-            if bilateral and mirrored_path.exists():
+            if is_not_bilateral and mirrored_path.exists():
                 mirrored_result = extractor.execute(str(image_path), str(mirrored_path))
                 records.append({
                     "PatientNumber": patient_num,
@@ -120,9 +124,10 @@ def _replace_folder(path: Path, old: str, new: str) -> Path:
 
 
 def _feature_values(result: dict) -> dict:
+    """Return radiomics features as native Python scalar values."""
     return {
-        key: value
+        key: value.item() if isinstance(value, np.ndarray) else value
         for key, value in result.items()
-        # don't keep diagnostic metadata
+        # don't keep diagnostics metadata
         if not key.startswith("diagnostics_")
     }

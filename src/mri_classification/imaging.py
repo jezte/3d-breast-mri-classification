@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pydicom
-from skimage import io
+from PIL import Image
 
 SERIES_NAMES = {"pre", "post_1", "post_2"}
 
@@ -115,11 +115,8 @@ def prepare_extracted_slices(
             target = output_root / folder / relative_png
             target.parent.mkdir(parents=True, exist_ok=True)
 
-            io.imsave(
-                str(target),
-                np.asarray(pixels),
-                check_contrast=False,
-            )
+            pixels_8bit = np.asarray(pixels, dtype=np.uint8)
+            Image.fromarray(pixels_8bit).save(target)
 
         output_count += 1
 
