@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
+from PIL import Image
 
 from mri_classification import imaging
 
@@ -87,13 +88,6 @@ def test_prepare_extracted_slices(tmp_path, monkeypatch):
         fake_dcmread,
     )
 
-    saved_images = {}
-
-    def fake_imsave(path, pixels, check_contrast=False):
-        saved_images[path] = pixels.copy()
-
-    monkeypatch.setattr(imaging.io, "imsave", fake_imsave)
-
     output_count = imaging.prepare_extracted_slices(
         annotation_boxes,
         filepath_mapping,
@@ -102,4 +96,29 @@ def test_prepare_extracted_slices(tmp_path, monkeypatch):
     )
 
     assert output_count == 1
-    assert len(saved_images) == 3
+
+    expected_files = [
+        output_root / "DICOM_Images" / "Breast_MRI_001" / "pre"
+        / "Breast_MRI_001_pre_014.png",
+
+        output_root / "lesion_masks" / "Breast_MRI_001" / "pre"
+        / "Breast_MRI_001_pre_014.png",
+
+        output_root / "non_lesion_masks" / "Breast_MRI_001" / "pre"
+        / "Breast_MRI_001_pre_014.png",
+    ]
+
+    for path in expected_files:
+        assert path.is_file()
+
+    saved_image = np.array(Image.open(expected_files[0]))
+    saved_mask = np.array(Image.open(expected_files[1]))
+    saved_mirrored_mask = np.array(Image.open(expected_files[2]))
+
+    assert np.array_equal(saved_image, image)
+
+    assert saved_mask.shape == image.shape
+    assert saved_mirrored_mask.shape == image.shape
+
+    assert np.count_nonzero(saved_mask) == 9
+    assert np.array_equal(saved_mirrored_mask, np.fliplr(saved_mask))
