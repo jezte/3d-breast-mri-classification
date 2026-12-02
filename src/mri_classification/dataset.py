@@ -33,9 +33,9 @@ def split_by_patient(
 
 
 def make_series_subset(
-    data: pd.DataFrame, series_ids: list[int]
-) -> tuple[pd.DataFrame, pd.Series]:
-    """Return feature matrix and labels for the requested MRI series combination."""
+    data: pd.DataFrame, series_ids: list[int],
+) -> tuple[pd.DataFrame, pd.Series, pd.Series]:
+    """Return features, labels, and patient groups for the requested MRI series."""
     subset = data.loc[data["Series"].isin(series_ids)].copy()
 
     excluded = {"PatientNumber", "Series", "CentralSlice", "Label"}
@@ -45,7 +45,11 @@ def make_series_subset(
     if not feature_columns:
         raise ValueError("No feature columns found in input table.")
 
-    return subset[feature_columns], subset["Label"].astype(int)
+    X = subset[feature_columns]
+    y = subset["Label"].astype(int)
+    groups = subset["PatientNumber"]
+
+    return X, y, groups
 
 
 def save_splits(

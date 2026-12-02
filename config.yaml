@@ -12,6 +12,7 @@ paths:
 experiment:
   train_fraction: 0.85
   random_seed: 42
+  cv_folds: 2
   radiomics_label: 255
   normalize_images: true
   variance_threshold: 0.6

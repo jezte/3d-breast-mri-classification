@@ -30,10 +30,16 @@ def test_series_subset_excludes_metadata():
         "feature_a": [0.1, 0.2, 0.3],
     })
 
-    X, y = dataset.make_series_subset(data, [1, 2])
+    X, y, groups = dataset.make_series_subset(data, [1, 2])
 
     assert list(X.columns) == ["feature_a"]
     assert y.tolist() == [1, 1]
+    assert groups.tolist() == [1, 2]
+
+    assert "PatientNumber" not in X.columns
+    assert "Label" not in X.columns
+    assert X.index.equals(y.index)
+    assert X.index.equals(groups.index)
 
 
 def test_save_splits(tmp_path):
