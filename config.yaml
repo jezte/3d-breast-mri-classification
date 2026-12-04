@@ -7,6 +7,7 @@ paths:
   features_csv: "data/processed/radiomics_features.csv"
   train_csv: "data/processed/features_train.csv"
   test_csv: "data/processed/features_test.csv"
+  models_dir: "data/processed/models"
   reports_dir: "reports"
 
 experiment:

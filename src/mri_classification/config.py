@@ -29,8 +29,8 @@ def _resolve_path(value: str, project_root: Path) -> Path:
 
 def ensure_output_dirs(config: dict[str, Any]) -> None:
     """Create directories required by configured outputs."""
-    for key in ("extracted_root", "features_csv", "train_csv", "test_csv", "reports_dir"):
+    for key in ("extracted_root", "features_csv", "train_csv", "test_csv", "models_dir", "reports_dir"):
         path = config["paths"].get(key)
         if path is not None:
-            directory = path if key in {"extracted_root", "reports_dir"} else path.parent
+            directory = path if key in {"extracted_root", "models_dir", "reports_dir"} else path.parent
             directory.mkdir(parents=True, exist_ok=True)
