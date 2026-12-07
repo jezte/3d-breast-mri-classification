@@ -4,7 +4,9 @@ from pathlib import Path
 
 import joblib
 import pandas as pd
+from tqdm import tqdm
 
+from .config import ensure_output_dirs
 from .dataset import make_series_subset, save_splits, split_by_patient
 from .evaluation import (
     classification_metrics,
@@ -86,7 +88,11 @@ def train_stage(paths: dict, experiment: dict) -> dict:
     train = pd.read_csv(paths["train_csv"])
     models = {}
 
-    for name, series_ids in experiment["series_combinations"].items():
+    for name, series_ids in tqdm(
+        experiment["series_combinations"].items(),
+        total=len(experiment["series_combinations"]),
+        desc="Training models",
+    ):
         X_train, y_train, groups_train = make_series_subset(train, series_ids)
 
         search = tune_knn(
@@ -174,3 +180,44 @@ def evaluate_stage(
     )
 
     return pd.DataFrame(results)
+
+
+# Run stage
+def run_stage(config: dict, stage: str):
+    """Run one pipeline stage or the complete pipeline."""
+    validate_stage(stage)
+    ensure_output_dirs(config)
+
+    paths = config["paths"]
+    experiment = config["experiment"]
+
+    if stage == "prepare":
+        return prepare_stage(paths)
+
+    if stage == "features":
+        return features_stage(paths, experiment)
+
+    if stage == "split":
+        return split_stage(paths, experiment)
+
+    if stage == "train":
+        return train_stage(paths, experiment)
+
+    if stage == "evaluate":
+        return evaluate_stage(paths, experiment)
+
+    if stage == "all":
+        print("\n[1/5] Preparing DICOM slices...")
+        prepare_stage(paths)
+
+        print("\n[2/5] Extracting radiomics features...")
+        features_stage(paths, experiment)
+
+        print("\n[3/5] Splitting dataset...")
+        split_stage(paths, experiment)
+
+        print("\n[4/5] Training models...")
+        models = train_stage(paths, experiment)
+
+        print("\n[5/5] Evaluating models...")
+        return evaluate_stage(paths, experiment, models)
