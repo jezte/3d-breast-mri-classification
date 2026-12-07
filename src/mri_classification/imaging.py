@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 import pydicom
 from PIL import Image
+from tqdm import tqdm
 
 SERIES_NAMES = {"pre", "post_1", "post_2"}
 
@@ -46,7 +47,11 @@ def prepare_extracted_slices(
 
     output_count = 0
 
-    for row in filepath_mapping.itertuples(index=False):
+    for row in tqdm(
+        filepath_mapping.itertuples(index=False),
+        total=len(filepath_mapping),
+        desc="Preparing DICOM slices",
+    ):
         # Parse the original path to identify patient, series, and slice.
         original = Path(str(row.original_path_and_filename).replace("\\", "/"))
         parts = original.parts

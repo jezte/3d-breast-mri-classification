@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from radiomics import featureextractor
+from tqdm import tqdm
 
 logging.getLogger("radiomics").setLevel(logging.ERROR)
 
@@ -67,7 +68,11 @@ def extract_radiomics_features(
     extractor = build_extractor(label=label_value, normalize=normalize)
     records: list[dict] = []
 
-    for patient_dir in sorted(root.glob("Breast_MRI_*")):
+    patient_dirs = sorted(root.glob("Breast_MRI_*"))
+    for patient_dir in tqdm(
+        patient_dirs,
+        desc="Extracting radiomics",
+    ):
         patient_num = int(patient_dir.name[-3:])
         annotation = annotation_boxes.iloc[patient_num - 1]
         center = (int(annotation["Start Slice"]) + int(annotation["End Slice"])) // 2
