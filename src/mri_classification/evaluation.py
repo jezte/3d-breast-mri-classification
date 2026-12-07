@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -30,7 +29,10 @@ def classification_metrics(
     }
 
     if y_score is not None:
-        result["auroc"] = float(roc_auc_score(y_true, y_score))
+        if pd.Series(y_true).nunique() == 2:
+            result["auroc"] = float(roc_auc_score(y_true, y_score))
+        else:
+            result["auroc"] = None
 
     return result
 
@@ -67,7 +69,10 @@ def save_roc_curve(
     output_path: str | Path,
     title: str,
 ) -> None:
-    """Generate and save a ROC curve."""
+    """Create and save an ROC curve when both classes are present."""
+    if pd.Series(y_true).nunique() != 2:
+        return
+
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
 

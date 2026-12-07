@@ -29,6 +29,17 @@ def test_classification_metrics_without_scores():
     assert result["accuracy"] == pytest.approx(0.75)
 
 
+def test_classification_metrics_returns_none_for_auroc_with_one_class():
+    y_true = pd.Series([1, 1, 1, 1])
+    y_pred = pd.Series([1, 1, 0, 1])
+    y_score = [0.9, 0.8, 0.3, 0.7]
+
+    metrics = evaluation.classification_metrics(y_true, y_pred, y_score)
+
+    assert metrics["accuracy"] == 0.75
+    assert metrics["auroc"] is None
+
+
 def test_save_confusion_matrix(tmp_path):
     y_true = [0, 1, 1, 0, 1]
     y_pred = [0, 1, 0, 0, 1]
@@ -65,6 +76,19 @@ def test_save_roc_curve(tmp_path):
 
     image = plt.imread(output_path)
     assert image.size > 0
+
+
+def test_save_roc_curve_skips_single_class_data(tmp_path):
+    output_path = tmp_path / "roc_curve.png"
+
+    evaluation.save_roc_curve(
+        y_true=[1, 1, 1],
+        y_score=[0.9, 0.8, 0.7],
+        output_path=output_path,
+        title="Test ROC Curve",
+    )
+
+    assert not output_path.exists()
 
 
 def test_save_metrics(tmp_path):
