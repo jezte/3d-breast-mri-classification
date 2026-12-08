@@ -47,6 +47,8 @@ def prepare_extracted_slices(
 
     output_count = 0
 
+    processed_patients = set()
+
     for row in tqdm(
         filepath_mapping.itertuples(index=False),
         total=len(filepath_mapping),
@@ -61,6 +63,10 @@ def prepare_extracted_slices(
 
         if patient_part is None or series_name is None:
             continue
+
+        if patient_part not in processed_patients:
+            tqdm.write(f"Processing {patient_part}...")
+            processed_patients.add(patient_part)
 
         try:
             patient_num = int(patient_part[-3:])

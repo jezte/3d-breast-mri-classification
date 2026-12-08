@@ -32,9 +32,15 @@ def validate_stage(stage: str) -> None:
 
 def prepare_stage(paths: dict) -> int:
     """Extract annotated DICOM slices and create lesion masks."""
+    print("Loading annotation boxes...", flush=True)
     annotations = pd.read_excel(paths["annotation_boxes"])
-    mapping = pd.read_excel(paths["filepath_mapping"])
+    print("Annotation boxes loaded.", flush=True)
 
+    print("Loading filepath mapping (this may take a while)...", flush=True)
+    mapping = pd.read_excel(paths["filepath_mapping"])
+    print(f"Filepath mapping loaded ({len(mapping)} rows).", flush=True)
+
+    print("Starting DICOM slice preparation...", flush=True)
     count = prepare_extracted_slices(
         annotation_boxes=annotations,
         filepath_mapping=mapping,
@@ -48,9 +54,15 @@ def prepare_stage(paths: dict) -> int:
 
 def features_stage(paths: dict, experiment: dict) -> int:
     """Extract radiomics features and save them to CSV."""
+    print("Loading annotation boxes...", flush=True)
     annotations = pd.read_excel(paths["annotation_boxes"])
-    clinical = pd.read_excel(paths["clinical_features"], header=1)
+    print("Annotation boxes loaded.", flush=True)
 
+    print("Loading clinical features...", flush=True)
+    clinical = pd.read_excel(paths["clinical_features"], header=1)
+    print("Clinical features loaded.", flush=True)
+
+    print("Starting radiomics feature extraction...", flush=True)
     features = extract_radiomics_features(
         extracted_root=paths["extracted_root"],
         annotation_boxes=annotations,
